@@ -9,6 +9,8 @@
 #include <libloaderapi.h>
 #include <windef.h>
 
+#include <vulkan/vulkan_core.h>
+
 #include <Aonir/Core/Utils/Exception.hpp>
 #include <Aonir/Core/Utils/Logger.hpp>
 #include <Aonir/Core/Utils/Overload.hpp>

@@ -1,6 +1,5 @@
 #include "Device.hpp"
 
-#include <cstddef>
 #include <cstdint>
 #include <optional>
 #include <ranges>
@@ -12,6 +11,7 @@
 #include <Aonir/Core/Renderer/GpuDevice.hpp>
 
 #include "Error.hpp"
+#include "Swapchain.hpp"
 
 namespace
 {
@@ -56,7 +56,7 @@ namespace Aonir
 
     auto VulkanDevice::CreateSwapchain(const VulkanSwapchainSettings &settings) -> VulkanSwapchain
     {
-        auto createInfo = VkSwapchainCreateInfoKHR{
+        const auto createInfo = VkSwapchainCreateInfoKHR{
             .sType = VK_STRUCTURE_TYPE_SWAPCHAIN_CREATE_INFO_KHR,
             .pNext = nullptr,
             .flags = 0,
@@ -77,7 +77,7 @@ namespace Aonir
             .oldSwapchain = settings.oldSwapchain,
         };
 
-        auto swapchain = VkSwapchainKHR();
+        auto *swapchain = VkSwapchainKHR();
         const auto result = vkCreateSwapchainKHR(m_handle.get(), &createInfo, nullptr, &swapchain);
         ThrowIfVulkanError("Cannot create swapchain", result);
 
@@ -124,7 +124,7 @@ namespace Aonir
     {
         auto supported = VkBool32();
 
-        auto result = vkGetPhysicalDeviceSurfaceSupportKHR(m_handle, queueFamily, surface, &supported);
+        const auto result = vkGetPhysicalDeviceSurfaceSupportKHR(m_handle, queueFamily, surface, &supported);
         ThrowIfVulkanError("Cannot get surface support", result);
 
         return supported == VK_TRUE;
@@ -153,7 +153,7 @@ namespace Aonir
         ThrowIfVulkanError("Cannot get available Vulkan surface present mode", result);
 
         return {
-            .capabilities = std::move(capabilities),
+            .capabilities = capabilities,
             .formats = std::move(formats),
             .presentModes = std::move(presentModes),
         };

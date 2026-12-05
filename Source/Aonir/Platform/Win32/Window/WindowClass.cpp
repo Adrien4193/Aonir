@@ -94,7 +94,7 @@ namespace Aonir
 
     auto CreateWin32WindowClass(const Win32WindowClassSettings &settings) -> Win32WindowClass
     {
-        auto success = SetProcessDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2);
+        const auto success = SetProcessDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2);
 
         if (success != TRUE)
         {

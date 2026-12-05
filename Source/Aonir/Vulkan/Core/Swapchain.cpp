@@ -1,5 +1,7 @@
 #include "Swapchain.hpp"
 
+#include <vulkan/vulkan_core.h>
+
 namespace Aonir
 {
     VulkanSwapchain::VulkanSwapchain(VkDevice device, VkSwapchainKHR swapchain):
