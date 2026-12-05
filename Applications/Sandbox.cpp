@@ -9,6 +9,7 @@
 #include <libloaderapi.h>
 #include <windef.h>
 
+#include <Aonir/Core/Utils/Exception.hpp>
 #include <Aonir/Core/Utils/Logger.hpp>
 #include <Aonir/Core/Utils/Overload.hpp>
 #include <Aonir/Core/Window/Window.hpp>
@@ -81,8 +82,15 @@ auto main(int argc, const char **argv) -> int
     const auto availableExtensions = GetAvailableVulkanExtensions();
     const auto availableLayers = GetAvailableVulkanValidationLayers();
 
-    const auto extensions = std::array{vulkanDebugExtensionName, khronosSurfaceExtensionName, khronosWin32ExtensionName};
-    const auto layers = std::array{khronosValidationLayer};
+    const auto extensions = std::array{
+        vulkanDebugExtensionName,
+        khronosSurfaceExtensionName,
+        khronosWin32ExtensionName,
+    };
+
+    const auto layers = std::array{
+        khronosValidationLayer,
+    };
 
     auto instance = CreateVulkanInstance({
         .applicationName = "Sandbox",
@@ -95,6 +103,10 @@ auto main(int argc, const char **argv) -> int
     });
 
     auto physicalDevices = instance.GetAvailablePhysicalDevices();
+    auto physicalDevice = physicalDevices[0];
+
+    const auto physicalDeviceProperties = physicalDevice.GetProperties();
+    (void)physicalDeviceProperties;
 
     const auto queuePriority = 1.0F;
 
@@ -103,13 +115,15 @@ auto main(int argc, const char **argv) -> int
         .priorities = {&queuePriority, 1},
     };
 
-    const auto device = physicalDevices[0].CreateDevice({
-        .extensions = {},
+    const auto deviceExtensions = std::array{
+        khronosSwapchainExtensionName,
+    };
+
+    auto device = physicalDevice.CreateDevice({
+        .extensions = deviceExtensions,
         .queues = {&queue, 1},
         .features = VkPhysicalDeviceFeatures(),
     });
-
-    (void)device;
 
     const auto surface = CreateWin32VulkanSurface({
         .vulkanInstance = instance.GetHandle(),
@@ -117,7 +131,32 @@ auto main(int argc, const char **argv) -> int
         .window = static_cast<HWND>(window.GetNativeWindow().ptr),
     });
 
-    (void)surface;
+    const auto supported = physicalDevice.IsSupported(queue.family, surface.GetHandle());
+
+    if (!supported)
+    {
+        throw Exception("Surface not supported");
+    }
+
+    const auto surfaceProperties = physicalDevice.GetSurfaceProperties(surface.GetHandle());
+
+    const auto swapchain = device.CreateSwapchain({
+        .surface = surface.GetHandle(),
+        .minImageCount = surfaceProperties.capabilities.minImageCount + 1,
+        .imageFormat = surfaceProperties.formats[0],
+        .imageExtent = surfaceProperties.capabilities.currentExtent,
+        .imageLayersCount = 1,
+        .imageUsage = VK_IMAGE_USAGE_COLOR_ATTACHMENT_BIT,
+        .imageSharingMode = VK_SHARING_MODE_EXCLUSIVE,
+        .queueFamilies = {},
+        .transform = surfaceProperties.capabilities.currentTransform,
+        .compositeAlpha = VK_COMPOSITE_ALPHA_OPAQUE_BIT_KHR,
+        .presentMode = VK_PRESENT_MODE_MAILBOX_KHR,
+        .clipped = true,
+        .oldSwapchain = nullptr,
+    });
+
+    (void)swapchain;
 
     auto closed = false;
 

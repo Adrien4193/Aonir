@@ -7,8 +7,13 @@
 
 #include <vulkan/vulkan_core.h>
 
+#include "Surface.hpp"
+#include "Swapchain.hpp"
+
 namespace Aonir
 {
+    constexpr const auto *khronosSwapchainExtensionName = VK_KHR_SWAPCHAIN_EXTENSION_NAME;
+
     struct VulkanQueueSettings
     {
         std::uint32_t family;
@@ -22,6 +27,23 @@ namespace Aonir
         VkPhysicalDeviceFeatures features;
     };
 
+    struct VulkanSwapchainSettings
+    {
+        VkSurfaceKHR surface;
+        std::uint32_t minImageCount;
+        VkSurfaceFormatKHR imageFormat;
+        VkExtent2D imageExtent;
+        std::uint32_t imageLayersCount;
+        VkImageUsageFlags imageUsage;
+        VkSharingMode imageSharingMode;
+        std::span<const std::uint32_t> queueFamilies;
+        VkSurfaceTransformFlagBitsKHR transform;
+        VkCompositeAlphaFlagBitsKHR compositeAlpha;
+        VkPresentModeKHR presentMode;
+        bool clipped;
+        VkSwapchainKHR oldSwapchain;
+    };
+
     class VulkanDevice
     {
     private:
@@ -32,6 +54,7 @@ namespace Aonir
 
         [[nodiscard]] AONIR_VULKAN_API auto GetHandle() const -> VkDevice;
         [[nodiscard]] AONIR_VULKAN_API auto GetQueue(std::uint32_t family, std::uint32_t index) const -> VkQueue;
+        [[nodiscard]] AONIR_VULKAN_API auto CreateSwapchain(const VulkanSwapchainSettings &settings) -> VulkanSwapchain;
     };
 
     struct VulkanPhysicalDeviceProperties
@@ -39,6 +62,13 @@ namespace Aonir
         std::vector<VkExtensionProperties> availableExtensions;
         VkPhysicalDeviceProperties properties;
         std::vector<VkQueueFamilyProperties> queueFamilies;
+    };
+
+    struct VulkanSurfaceProperties
+    {
+        VkSurfaceCapabilitiesKHR capabilities;
+        std::vector<VkSurfaceFormatKHR> formats;
+        std::vector<VkPresentModeKHR> presentModes;
     };
 
     class VulkanPhysicalDevice
@@ -51,6 +81,8 @@ namespace Aonir
 
         [[nodiscard]] AONIR_VULKAN_API auto GetHandle() const -> VkPhysicalDevice;
         [[nodiscard]] AONIR_VULKAN_API auto GetProperties() const -> VulkanPhysicalDeviceProperties;
+        [[nodiscard]] AONIR_VULKAN_API auto IsSupported(std::uint32_t queueFamily, VkSurfaceKHR surface) const -> bool;
+        [[nodiscard]] AONIR_VULKAN_API auto GetSurfaceProperties(VkSurfaceKHR surface) const -> VulkanSurfaceProperties;
         [[nodiscard]] AONIR_VULKAN_API auto CreateDevice(const VulkanDeviceSettings &settings) -> VulkanDevice;
     };
 }

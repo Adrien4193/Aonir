@@ -105,12 +105,10 @@ namespace Aonir
     auto GetAvailableVulkanExtensions() -> std::vector<VulkanExtension>
     {
         auto extensionCount = std::uint32_t();
-
         auto result = vkEnumerateInstanceExtensionProperties(nullptr, &extensionCount, nullptr);
         ThrowIfVulkanError("Cannot get number of available Vulkan extensions", result);
 
-        auto availableExtensions = std::vector<VkExtensionProperties>(static_cast<std::size_t>(extensionCount));
-
+        auto availableExtensions = std::vector<VkExtensionProperties>(extensionCount);
         result = vkEnumerateInstanceExtensionProperties(nullptr, &extensionCount, availableExtensions.data());
         ThrowIfVulkanError("Cannot enumerate available Vulkan extensions", result);
 
@@ -127,12 +125,10 @@ namespace Aonir
     auto GetAvailableVulkanValidationLayers() -> std::vector<VulkanValidationLayer>
     {
         auto layerCount = std::uint32_t();
-
         auto result = vkEnumerateInstanceLayerProperties(&layerCount, nullptr);
         ThrowIfVulkanError("Cannot get number of Vulkan validation layers", result);
 
-        auto availableLayers = std::vector<VkLayerProperties>(static_cast<std::size_t>(layerCount));
-
+        auto availableLayers = std::vector<VkLayerProperties>(layerCount);
         result = vkEnumerateInstanceLayerProperties(&layerCount, availableLayers.data());
         ThrowIfVulkanError("Cannot enumerate Vulkan validation layers", result);
 
@@ -163,12 +159,10 @@ namespace Aonir
         auto *instance = m_handle.get();
 
         auto deviceCount = std::uint32_t();
-
         auto result = vkEnumeratePhysicalDevices(instance, &deviceCount, nullptr);
         ThrowIfVulkanError("Cannot get number of Vulkan physical devices", result);
 
-        auto availableDevices = std::vector<VkPhysicalDevice>(static_cast<std::size_t>(deviceCount));
-
+        auto availableDevices = std::vector<VkPhysicalDevice>(deviceCount);
         result = vkEnumeratePhysicalDevices(instance, &deviceCount, availableDevices.data());
         ThrowIfVulkanError("Cannot enumerate Vulkan physical devices", result);
 
@@ -204,7 +198,6 @@ namespace Aonir
         };
 
         auto *instance = VkInstance();
-
         const auto result = vkCreateInstance(&instanceInfo, nullptr, &instance);
         ThrowIfVulkanError("Cannot create Vulkan instance", result);
 
