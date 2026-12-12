@@ -84,6 +84,17 @@ namespace Aonir
         return VulkanSwapchain(m_handle.get(), swapchain);
     }
 
+    auto VulkanDevice::GetSwapchainImages(VkSwapchainKHR swapchain, std::vector<VkImage> &images) -> void
+    {
+        auto imageCount = std::uint32_t();
+        auto result = vkGetSwapchainImagesKHR(m_handle.get(), swapchain, &imageCount, nullptr);
+        ThrowIfVulkanError("Cannot get number of swapchain images", result);
+
+        images.resize(imageCount);
+        result = vkGetSwapchainImagesKHR(m_handle.get(), swapchain, &imageCount, images.data());
+        ThrowIfVulkanError("Cannot get swapchain images", result);
+    }
+
     VulkanPhysicalDevice::VulkanPhysicalDevice(VkPhysicalDevice handle):
         m_handle(handle)
     {
@@ -98,11 +109,11 @@ namespace Aonir
     {
         auto extensionCount = std::uint32_t();
         auto result = vkEnumerateDeviceExtensionProperties(m_handle, nullptr, &extensionCount, nullptr);
-        ThrowIfVulkanError("Cannot get number of available Vulkan physical device extensions", result);
+        ThrowIfVulkanError("Cannot get number of available physical device extensions", result);
 
         auto availableExtensions = std::vector<VkExtensionProperties>(extensionCount);
         result = vkEnumerateDeviceExtensionProperties(m_handle, nullptr, &extensionCount, availableExtensions.data());
-        ThrowIfVulkanError("Cannot enumerate available Vulkan physical device extensions", result);
+        ThrowIfVulkanError("Cannot enumerate available physical device extensions", result);
 
         auto properties = VkPhysicalDeviceProperties();
         vkGetPhysicalDeviceProperties(m_handle, &properties);
@@ -134,23 +145,23 @@ namespace Aonir
     {
         auto capabilities = VkSurfaceCapabilitiesKHR();
         auto result = vkGetPhysicalDeviceSurfaceCapabilitiesKHR(m_handle, surface, &capabilities);
-        ThrowIfVulkanError("Cannot get Vulkan surface capabilities", result);
+        ThrowIfVulkanError("Cannot get surface capabilities", result);
 
         auto formatCount = std::uint32_t();
         result = vkGetPhysicalDeviceSurfaceFormatsKHR(m_handle, surface, &formatCount, nullptr);
-        ThrowIfVulkanError("Cannot get number of Vulkan surface formats", result);
+        ThrowIfVulkanError("Cannot get number of surface formats", result);
 
         auto formats = std::vector<VkSurfaceFormatKHR>(formatCount);
         result = vkGetPhysicalDeviceSurfaceFormatsKHR(m_handle, surface, &formatCount, formats.data());
-        ThrowIfVulkanError("Cannot get available Vulkan surface formats", result);
+        ThrowIfVulkanError("Cannot get available surface formats", result);
 
         auto presentModeCount = std::uint32_t();
         result = vkGetPhysicalDeviceSurfacePresentModesKHR(m_handle, surface, &presentModeCount, nullptr);
-        ThrowIfVulkanError("Cannot get number of Vulkan surface present modes", result);
+        ThrowIfVulkanError("Cannot get number of surface present modes", result);
 
         auto presentModes = std::vector<VkPresentModeKHR>(presentModeCount);
         result = vkGetPhysicalDeviceSurfacePresentModesKHR(m_handle, surface, &presentModeCount, presentModes.data());
-        ThrowIfVulkanError("Cannot get available Vulkan surface present mode", result);
+        ThrowIfVulkanError("Cannot get available surface present mode", result);
 
         return {
             .capabilities = capabilities,
@@ -190,7 +201,7 @@ namespace Aonir
 
         auto *device = VkDevice();
         const auto result = vkCreateDevice(m_handle, &deviceInfo, nullptr, &device);
-        ThrowIfVulkanError("Cannot create Vulkan logical device", result);
+        ThrowIfVulkanError("Cannot create logical device", result);
 
         return VulkanDevice{device};
     }

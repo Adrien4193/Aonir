@@ -30,7 +30,7 @@ namespace Aonir
             return;
         }
 
-        auto error = std::format("{}: {}", message, string_VkResult(result));
+        auto error = std::format("Vulkan error: {} ({})", message, string_VkResult(result));
         throw VulkanException(std::move(error), result);
     }
 }

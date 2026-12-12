@@ -71,7 +71,7 @@ namespace
 
         if (createMessenger == nullptr || destroyMessenger == nullptr)
         {
-            throw Exception("Vulkan debug extension must be enabled to use a custom logger");
+            throw Exception("Debug extension must be enabled to use a custom logger");
         }
 
         const auto debugCreateInfo = VkDebugUtilsMessengerCreateInfoEXT{
@@ -93,7 +93,7 @@ namespace
         auto *messenger = VkDebugUtilsMessengerEXT();
 
         const auto result = createMessenger(instance, &debugCreateInfo, nullptr, &messenger);
-        ThrowIfVulkanError("Cannot create Vulkan debug messenger", result);
+        ThrowIfVulkanError("Cannot create debug messenger", result);
 
         return VulkanDebugMessenger{messenger, {.instance = instance, .destroyMessenger = destroyMessenger}};
     }
@@ -105,11 +105,11 @@ namespace Aonir
     {
         auto extensionCount = std::uint32_t();
         auto result = vkEnumerateInstanceExtensionProperties(nullptr, &extensionCount, nullptr);
-        ThrowIfVulkanError("Cannot get number of available Vulkan extensions", result);
+        ThrowIfVulkanError("Cannot get number of available extensions", result);
 
         auto availableExtensions = std::vector<VkExtensionProperties>(extensionCount);
         result = vkEnumerateInstanceExtensionProperties(nullptr, &extensionCount, availableExtensions.data());
-        ThrowIfVulkanError("Cannot enumerate available Vulkan extensions", result);
+        ThrowIfVulkanError("Cannot enumerate available extensions", result);
 
         const auto toExtension = [](const auto &x)
         {
@@ -125,11 +125,11 @@ namespace Aonir
     {
         auto layerCount = std::uint32_t();
         auto result = vkEnumerateInstanceLayerProperties(&layerCount, nullptr);
-        ThrowIfVulkanError("Cannot get number of Vulkan validation layers", result);
+        ThrowIfVulkanError("Cannot get number of validation layers", result);
 
         auto availableLayers = std::vector<VkLayerProperties>(layerCount);
         result = vkEnumerateInstanceLayerProperties(&layerCount, availableLayers.data());
-        ThrowIfVulkanError("Cannot enumerate Vulkan validation layers", result);
+        ThrowIfVulkanError("Cannot enumerate validation layers", result);
 
         const auto toLayer = [](const auto &x)
         {
@@ -159,11 +159,11 @@ namespace Aonir
 
         auto deviceCount = std::uint32_t();
         auto result = vkEnumeratePhysicalDevices(instance, &deviceCount, nullptr);
-        ThrowIfVulkanError("Cannot get number of Vulkan physical devices", result);
+        ThrowIfVulkanError("Cannot get number of physical devices", result);
 
         auto availableDevices = std::vector<VkPhysicalDevice>(deviceCount);
         result = vkEnumeratePhysicalDevices(instance, &deviceCount, availableDevices.data());
-        ThrowIfVulkanError("Cannot enumerate Vulkan physical devices", result);
+        ThrowIfVulkanError("Cannot enumerate physical devices", result);
 
         const auto toDevice = [](auto x) { return VulkanPhysicalDevice(x); };
 
@@ -198,7 +198,7 @@ namespace Aonir
 
         auto *instance = VkInstance();
         const auto result = vkCreateInstance(&instanceInfo, nullptr, &instance);
-        ThrowIfVulkanError("Cannot create Vulkan instance", result);
+        ThrowIfVulkanError("Cannot create instance", result);
 
         if (settings.logger == nullptr)
         {

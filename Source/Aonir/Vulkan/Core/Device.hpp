@@ -55,6 +55,7 @@ namespace Aonir
         [[nodiscard]] AONIR_VULKAN_API auto GetHandle() const -> VkDevice;
         [[nodiscard]] AONIR_VULKAN_API auto GetQueue(std::uint32_t family, std::uint32_t index) const -> VkQueue;
         [[nodiscard]] AONIR_VULKAN_API auto CreateSwapchain(const VulkanSwapchainSettings &settings) -> VulkanSwapchain;
+        [[nodiscard]] AONIR_VULKAN_API auto GetSwapchainImages(VkSwapchainKHR swapchain, std::vector<VkImage> &images) -> void;
     };
 
     struct VulkanPhysicalDeviceProperties

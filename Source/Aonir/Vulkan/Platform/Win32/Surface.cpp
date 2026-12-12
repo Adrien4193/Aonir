@@ -21,7 +21,7 @@ namespace Aonir
         auto *surface = VkSurfaceKHR();
 
         const auto result = vkCreateWin32SurfaceKHR(settings.vulkanInstance, &surfaceInfo, nullptr, &surface);
-        ThrowIfVulkanError("Cannot create Win32 Vulkan surface", result);
+        ThrowIfVulkanError("Cannot create Win32 surface", result);
 
         return VulkanSurface{settings.vulkanInstance, surface};
     }
