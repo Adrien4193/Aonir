@@ -3,8 +3,8 @@
 #include <vulkan/vulkan_core.h>
 #include <vulkan/vulkan_win32.h>
 
+#include <Aonir/Vulkan/Core/Device.hpp>
 #include <Aonir/Vulkan/Core/Error.hpp>
-#include <Aonir/Vulkan/Core/Surface.hpp>
 
 namespace Aonir
 {
@@ -23,6 +23,6 @@ namespace Aonir
         const auto result = vkCreateWin32SurfaceKHR(settings.vulkanInstance, &surfaceInfo, nullptr, &surface);
         ThrowIfVulkanError("Cannot create Win32 surface", result);
 
-        return VulkanSurface{settings.vulkanInstance, surface};
+        return VulkanSurface(surface, {settings.vulkanInstance});
     }
 }

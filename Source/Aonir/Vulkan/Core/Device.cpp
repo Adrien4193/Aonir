@@ -11,7 +11,6 @@
 #include <Aonir/Core/Renderer/GpuDevice.hpp>
 
 #include "Error.hpp"
-#include "Swapchain.hpp"
 
 namespace
 {
@@ -81,7 +80,7 @@ namespace Aonir
         const auto result = vkCreateSwapchainKHR(m_handle.get(), &createInfo, nullptr, &swapchain);
         ThrowIfVulkanError("Cannot create swapchain", result);
 
-        return VulkanSwapchain(m_handle.get(), swapchain);
+        return VulkanSwapchain(swapchain, {m_handle.get()});
     }
 
     auto VulkanDevice::GetSwapchainImages(VkSwapchainKHR swapchain, std::vector<VkImage> &images) -> void

@@ -133,17 +133,17 @@ auto main(int argc, const char **argv) -> int
         .window = static_cast<HWND>(window.GetNativeWindow().ptr),
     });
 
-    const auto supported = physicalDevice.IsSupported(queue.family, surface.GetHandle());
+    const auto supported = physicalDevice.IsSupported(queue.family, surface.get());
 
     if (!supported)
     {
         throw Exception("Surface not supported");
     }
 
-    const auto surfaceProperties = physicalDevice.GetSurfaceProperties(surface.GetHandle());
+    const auto surfaceProperties = physicalDevice.GetSurfaceProperties(surface.get());
 
     const auto swapchain = device.CreateSwapchain({
-        .surface = surface.GetHandle(),
+        .surface = surface.get(),
         .minImageCount = surfaceProperties.capabilities.minImageCount + 1,
         .imageFormat = surfaceProperties.formats[0],
         .imageExtent = surfaceProperties.capabilities.currentExtent,

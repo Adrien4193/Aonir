@@ -5,7 +5,7 @@
 #include <vulkan/vulkan_core.h>
 #include <vulkan/vulkan_win32.h>
 
-#include <Aonir/Vulkan/Core/Surface.hpp>
+#include <Aonir/Vulkan/Core/Device.hpp>
 
 namespace Aonir
 {

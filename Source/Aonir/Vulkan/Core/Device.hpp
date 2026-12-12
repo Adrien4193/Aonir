@@ -7,9 +7,6 @@
 
 #include <vulkan/vulkan_core.h>
 
-#include "Surface.hpp"
-#include "Swapchain.hpp"
-
 namespace Aonir
 {
     constexpr const auto *khronosSwapchainExtensionName = VK_KHR_SWAPCHAIN_EXTENSION_NAME;
@@ -44,6 +41,18 @@ namespace Aonir
         VkSwapchainKHR oldSwapchain;
     };
 
+    struct VulkanSwapchainDeleter
+    {
+        VkDevice device;
+
+        auto operator()(VkSwapchainKHR swapchain) const
+        {
+            vkDestroySwapchainKHR(device, swapchain, nullptr);
+        }
+    };
+
+    using VulkanSwapchain = std::unique_ptr<std::remove_pointer_t<VkSwapchainKHR>, VulkanSwapchainDeleter>;
+
     class VulkanDevice
     {
     private:
@@ -71,6 +80,18 @@ namespace Aonir
         std::vector<VkSurfaceFormatKHR> formats;
         std::vector<VkPresentModeKHR> presentModes;
     };
+
+    struct VulkanSurfaceDeleter
+    {
+        VkInstance instance;
+
+        auto operator()(VkSurfaceKHR surface) const
+        {
+            vkDestroySurfaceKHR(instance, surface, nullptr);
+        }
+    };
+
+    using VulkanSurface = std::unique_ptr<std::remove_pointer_t<VkSurfaceKHR>, VulkanSurfaceDeleter>;
 
     class VulkanPhysicalDevice
     {
