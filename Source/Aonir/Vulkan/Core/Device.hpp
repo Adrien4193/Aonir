@@ -53,6 +53,27 @@ namespace Aonir
 
     using VulkanSwapchain = std::unique_ptr<std::remove_pointer_t<VkSwapchainKHR>, VulkanSwapchainDeleter>;
 
+    struct VulkanImageViewSettings
+    {
+        VkImage image;
+        VkImageViewType type;
+        VkFormat format;
+        VkComponentMapping components;
+        VkImageSubresourceRange subresource;
+    };
+
+    struct VulkanImageViewDeleter
+    {
+        VkDevice device;
+
+        auto operator()(VkImageView view) const
+        {
+            vkDestroyImageView(device, view, nullptr);
+        }
+    };
+
+    using VulkanImageView = std::unique_ptr<std::remove_pointer_t<VkImageView>, VulkanImageViewDeleter>;
+
     class VulkanDevice
     {
     private:
@@ -65,6 +86,7 @@ namespace Aonir
         [[nodiscard]] AONIR_VULKAN_API auto GetQueue(std::uint32_t family, std::uint32_t index) const -> VkQueue;
         [[nodiscard]] AONIR_VULKAN_API auto CreateSwapchain(const VulkanSwapchainSettings &settings) -> VulkanSwapchain;
         [[nodiscard]] AONIR_VULKAN_API auto GetImages(VkSwapchainKHR swapchain) -> std::vector<VkImage>;
+        [[nodiscard]] AONIR_VULKAN_API auto CreateImageView(const VulkanImageViewSettings &settings) -> VulkanImageView;
     };
 
     struct VulkanPhysicalDeviceProperties

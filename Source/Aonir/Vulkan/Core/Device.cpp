@@ -96,6 +96,26 @@ namespace Aonir
         return images;
     }
 
+    auto VulkanDevice::CreateImageView(const VulkanImageViewSettings &settings) -> VulkanImageView
+    {
+        const auto createInfo = VkImageViewCreateInfo{
+            .sType = VK_STRUCTURE_TYPE_IMAGE_VIEW_CREATE_INFO,
+            .pNext = nullptr,
+            .flags = 0,
+            .image = settings.image,
+            .viewType = settings.type,
+            .format = settings.format,
+            .components = settings.components,
+            .subresourceRange = settings.subresource,
+        };
+
+        auto *view = VkImageView();
+        const auto result = vkCreateImageView(m_handle.get(), &createInfo, nullptr, &view);
+        ThrowIfVulkanError("Cannot create image view", result);
+
+        return VulkanImageView(view, {m_handle.get()});
+    }
+
     VulkanPhysicalDevice::VulkanPhysicalDevice(VkPhysicalDevice handle):
         m_handle(handle)
     {
