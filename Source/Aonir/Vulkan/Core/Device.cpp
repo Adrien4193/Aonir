@@ -83,15 +83,17 @@ namespace Aonir
         return VulkanSwapchain(swapchain, {m_handle.get()});
     }
 
-    auto VulkanDevice::GetSwapchainImages(VkSwapchainKHR swapchain, std::vector<VkImage> &images) -> void
+    auto VulkanDevice::GetImages(VkSwapchainKHR swapchain) -> std::vector<VkImage>
     {
         auto imageCount = std::uint32_t();
         auto result = vkGetSwapchainImagesKHR(m_handle.get(), swapchain, &imageCount, nullptr);
         ThrowIfVulkanError("Cannot get number of swapchain images", result);
 
-        images.resize(imageCount);
+        auto images = std::vector<VkImage>(imageCount);
         result = vkGetSwapchainImagesKHR(m_handle.get(), swapchain, &imageCount, images.data());
         ThrowIfVulkanError("Cannot get swapchain images", result);
+
+        return images;
     }
 
     VulkanPhysicalDevice::VulkanPhysicalDevice(VkPhysicalDevice handle):
