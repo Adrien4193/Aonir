@@ -21,6 +21,7 @@
 #include <Aonir/Platform/Win32/Utils/StringConversion.hpp>
 #include <Aonir/Platform/Win32/Window/WindowFactory.hpp>
 
+#include <Aonir/Vulkan/Core/Compiler.hpp>
 #include <Aonir/Vulkan/Core/Device.hpp>
 #include <Aonir/Vulkan/Core/Instance.hpp>
 
@@ -159,6 +160,24 @@ auto main(int argc, const char **argv) -> int
     });
 
     (void)swapchain;
+
+    constexpr std::string_view code = R"(#version 450
+
+layout(location = 0) out vec4 outColor;
+
+void main() {
+    outColor = vec4(1.0, 0.0, 0.0, 1.0);
+})";
+
+    auto compiler = CreateVulkanCompiler({.debug = false});
+
+    const auto bytecode = compiler.CompileGlslToSpirv({
+        .type = ShaderType::Fragment,
+        .name = "test.frag",
+        .code = code,
+    });
+
+    (void)bytecode;
 
     auto closed = false;
 

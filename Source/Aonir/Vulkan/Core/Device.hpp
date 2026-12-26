@@ -77,7 +77,7 @@ namespace Aonir
     class VulkanDevice
     {
     private:
-        std::unique_ptr<std::remove_pointer_t<VkDevice>, decltype([](VkDevice device) { vkDestroyDevice(device, nullptr); })> m_handle;
+        std::unique_ptr<std::remove_pointer_t<VkDevice>, decltype([](VkDevice x) { vkDestroyDevice(x, nullptr); })> m_handle;
 
     public:
         AONIR_VULKAN_API explicit VulkanDevice(VkDevice handle);

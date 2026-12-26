@@ -12,7 +12,7 @@ namespace Aonir
         VkResult m_result;
 
     public:
-        explicit VulkanException(std::string message, VkResult result);
+        AONIR_VULKAN_API explicit VulkanException(std::string message, VkResult result);
 
         [[nodiscard]] AONIR_VULKAN_API auto GetResult() const -> VkResult;
     };

@@ -12,6 +12,8 @@ My C++ game engine (Windows only for now).
 - [NSIS](https://nsis.sourceforge.io/Download) (Optional, only for Windows installer)
 - [Vulkan](https://vulkan.lunarg.com/sdk/home) (Optional, only to build Vulkan renderer)
 
+Note: when installing Vulkan SDK on Windows, make sure to include the shader debug toolchain to be able to compile shaders from C++ in debug build.
+
 ## Building
 
 If you don't use vcpkg, make sure all CMake dependencies listed in [vcpkg.json](vcpkg.json) are available in PATH.
